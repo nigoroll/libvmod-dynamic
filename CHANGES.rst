@@ -4,13 +4,12 @@ vmod_dynamic CHANGELOG
 This file contains a summary of relevant changes to this vmod after
 version 2.8.0.
 
-NEXT (no release branch)
-------------------------
-
 8.0 branch
 ----------
 
-No relevant changes from a user's perspective
+Upstream DNS servers can now be explicitly configured with the getdns resolver,
+see xresolver.add_upstream_recursive_server() and
+xresolver.add_upstream_recursive_server().
 
 7.7 branch
 ----------

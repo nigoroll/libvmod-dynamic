@@ -156,3 +156,59 @@ vmod_resolver_set_follow_redirects(VRT_CTX,
 	(void) redirects_e;
 	return (0);
 }
+
+VCL_VOID
+vmod_resolver_clear_dnssec_trust_anchors(VRT_CTX,
+    struct VPFX(dynamic_resolver) *r)
+{
+	(void) ctx;
+	(void) r;
+}
+
+VCL_BOOL
+vmod_resolver_add_dnssec_trust_anchor(VRT_CTX,
+    struct VPFX(dynamic_resolver) *r, VCL_BLOB b)
+{
+	(void) ctx;
+	(void) r;
+	return (0);
+}
+
+VCL_BOOL
+vmod_resolver_set_dnssec_trust_anchors(VRT_CTX,
+    struct VPFX(dynamic_resolver) *r)
+{
+	(void) ctx;
+	(void) r;
+	return (0);
+}
+
+VCL_VOID
+vmod_resolver_clear_upstream_recursive_servers(VRT_CTX,
+    struct VPFX(dynamic_resolver) *r)
+{
+	(void) ctx;
+	(void) r;
+}
+
+VCL_BOOL
+vmod_resolver_add_upstream_recursive_server(VRT_CTX,
+    struct VPFX(dynamic_resolver) *r, VCL_IP i, VCL_STRING s1,
+    VCL_STRING s2)
+{
+	(void) ctx;
+	(void) r;
+	(void) i;
+	(void) s1;
+	(void) s2;
+	return (0);
+}
+
+VCL_BOOL
+vmod_resolver_set_upstream_recursive_servers(VRT_CTX,
+    struct VPFX(dynamic_resolver) *r)
+{
+	(void) ctx;
+	(void) r;
+	return (0);
+}
