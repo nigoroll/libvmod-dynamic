@@ -690,9 +690,9 @@ ref_add(VRT_CTX, struct dynamic_ref *r)
 	return;
 }
 
-static void
+static vtim_dur
 dom_update(struct dynamic_domain *dom, const struct res_cb *res,
-    void *priv, vtim_real now)
+    void *priv)
 {
 	struct vrt_ctx *ctx;
 	struct dynamic_domain *dom2;
@@ -723,9 +723,9 @@ dom_update(struct dynamic_domain *dom, const struct res_cb *res,
 		if (! dom_whitelisted(ctx, dom, info->sa))
 			continue;
 
-		DBG(NULL, dom, "dom_update oldttl=%f ttl=%u", ttl, info->ttl);
+		DBG(NULL, dom, "dom_update oldttl=%f ttl=%f", ttl, info->ttl);
 
-		if (info->ttl != 0 && (isnan(ttl) || info->ttl < ttl))
+		if (info->ttl != 0 && ! isnan(info->ttl) && (isnan(ttl) || info->ttl < ttl))
 			ttl = info->ttl;
 
 		/* search this domain's backends */
@@ -822,7 +822,7 @@ dom_update(struct dynamic_domain *dom, const struct res_cb *res,
 	} else {
 		assert(dom->obj->ttl_from == dns);
 	}
-	dom->deadline = now + ttl;
+	return (ttl);
 }
 
 static void
@@ -883,8 +883,9 @@ dom_lookup_thread(void *priv)
 		    results - lookup);
 
 		if (ret == 0) {
-			dom_update(dom, res, res_priv, results);
+			vtim_dur ttl = dom_update(dom, res, res_priv);
 			update = VTIM_real();
+			dom->deadline = update + ttl;
 			dynamic_timestamp(dom, "Update", update,
 			    update - lookup, update - results);
 		} else {

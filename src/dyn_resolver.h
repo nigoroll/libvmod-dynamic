@@ -37,14 +37,14 @@ struct VPFX(dynamic_resolver) * dyn_resolver_blob(VCL_BLOB);
 struct res_info {
 	uint8_t	*suckbuf; // vsa_suckaddr_len
 	const struct suckaddr	*sa; // == suckbuf on success
-	uint32_t		ttl; // 0 for unset
+	vtim_dur		ttl;
 };
 struct srv_info {
 	char			*target;	// must be freed!
 	uint32_t		port;
 	uint32_t		priority;
 	uint32_t		weight;
-	uint32_t		ttl; // 0 for unset
+	vtim_dur		ttl; // 0 for unset
 };
 
 // A/AAAA

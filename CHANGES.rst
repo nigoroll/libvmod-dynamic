@@ -7,6 +7,11 @@ version 2.8.0.
 8.0 branch
 ----------
 
+For successful queries using the getdns resolver, 100ms are now always added to
+the returned ttl to avoid misinterpretation as an error (with fallback to the
+*ttl* parameter) and to not make too early queries which could hit the unbound
+cache.
+
 With ``xdynamic.debug(true)``, additional output is now generated to trace
 behavior of resolver threads and ttls.
 
