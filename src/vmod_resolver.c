@@ -34,7 +34,6 @@
 
 #include <cache/cache.h>
 #include <vcl.h>
-#include <vtcp.h>
 #include <vsa.h>
 
 #include "vcc_dynamic_if.h"
@@ -293,7 +292,13 @@ struct res_cfg {
 
 };
 
-static struct vmod_priv_methods fini_cfg;
+static void vmod_resolver_cfg_fini(VRT_CTX, void *priv);
+
+static const struct vmod_priv_methods fini_cfg = {
+	.magic = VMOD_PRIV_METHODS_MAGIC,
+	.type = "vmod_dynamic resolver cfg",
+	.fini = vmod_resolver_cfg_fini
+};
 
 static struct res_cfg *
 res_cfg(VRT_CTX, const struct VPFX(dynamic_resolver) *r)
@@ -558,22 +563,19 @@ vmod_resolver_set_follow_redirects(VRT_CTX,
 } while (0)
 	
 #define bindata(sz, ptr) (getdns_bindata[1]){{sz, ptr}}
+//lint -emacro(446, strdata) side effect in initializer
+#define strdata(str) bindata(strlen(str), (uint8_t*)str)
 
 static void vmod_resolver_cfg_fini(VRT_CTX, void *priv)
 {
 	struct res_cfg *cfg;
 
+	(void)ctx;
 	CAST_OBJ_NOTNULL(cfg, priv, RES_CFG_MAGIC);
 	cfglist_clear(cfg, dnssec_trust_anchors);
 	cfglist_clear(cfg, upstream_recursive_servers);
 }
 	
-static struct vmod_priv_methods fini_cfg = {
-	.magic = VMOD_PRIV_METHODS_MAGIC,
-	.type = "vmod_dynamic resolver cfg",
-	.fini = vmod_resolver_cfg_fini
-};
-
 VCL_VOID 
 vmod_resolver_clear_dnssec_trust_anchors(VRT_CTX,
     struct VPFX(dynamic_resolver) *r)
@@ -682,16 +684,16 @@ vmod_resolver_add_upstream_recursive_server(VRT_CTX,
 	getdns_dict *s = getdns_dict_create();
 	check_err(ctx, getdns_dict_set_bindata(s,
 	   "address_data", bindata(al, TRUST_ME(addr))));
+	const char * address_type = proto == AF_INET ? "IPv4" : "IPv6";
 	check_err(ctx, getdns_dict_set_bindata(s,
-	   "address_type", bindata(5,
-		proto == AF_INET ? (uint8_t *)"IPv4" : (uint8_t *)"IPv6")));
+	   "address_type", strdata(address_type)));
 	if (scope != NULL) {
 		check_err(ctx, getdns_dict_set_bindata(s,
-		    "scope", bindata(strlen(scope), (uint8_t *)scope)));
+		    "scope", strdata(scope)));
 	}
 	if (port != NULL) {
 		check_err(ctx, getdns_dict_set_bindata(s,
-		    "port", bindata(strlen(port), (uint8_t *)port)));
+		    "port", strdata(port)));
 	}
 	cfglist_add(ret, cfg, upstream_recursive_servers,
 	     dict, s);
@@ -708,6 +710,8 @@ vmod_resolver_set_upstream_recursive_servers(VRT_CTX,
 	CHECK_OBJ_NOTNULL(ctx, VRT_CTX_MAGIC);
 	CHECK_OBJ_NOTNULL(r, DYNAMIC_RESOLVER_MAGIC);
 	assert(ctx->method == VCL_MET_INIT);
+
+	(void)ctx;
 
 	struct res_cfg *cfg = res_cfg(ctx, r);
 	if (cfg == NULL)

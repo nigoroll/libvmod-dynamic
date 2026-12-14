@@ -17,6 +17,9 @@
 // must always be included to ensure sanity
 -efile(766, config.h)
 
+// getdns prototypes missing void
+-esym(746, getdns_dict_create, getdns_list_create)
+
 // TODO / not understood
 -e767	// LOG defined differently in another module
 -e755	// VMB not referenced
