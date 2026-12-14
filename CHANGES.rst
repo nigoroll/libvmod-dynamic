@@ -7,6 +7,9 @@ version 2.8.0.
 NEXT (no release branch)
 ------------------------
 
+With ``xdynamic.debug(true)``, additional output is now generated to trace
+behavior of resolver threads and ttls.
+
 Upstream DNS servers can now be explicitly configured with the getdns resolver,
 see xresolver.add_upstream_recursive_server() and
 xresolver.add_upstream_recursive_server().

@@ -723,6 +723,8 @@ dom_update(struct dynamic_domain *dom, const struct res_cb *res,
 		if (! dom_whitelisted(ctx, dom, info->sa))
 			continue;
 
+		DBG(NULL, dom, "dom_update oldttl=%f ttl=%u", ttl, info->ttl);
+
 		if (info->ttl != 0 && (isnan(ttl) || info->ttl < ttl))
 			ttl = info->ttl;
 
@@ -890,6 +892,7 @@ dom_lookup_thread(void *priv)
 			    res->name, ret, res->strerror(ret));
 			dom->deadline = results + obj->retry_after;
 			dbg_res_details(NULL, dom->obj, res, res_priv);
+			update = VTIM_real();
 		}
 
 		res->fini(&res_priv);
@@ -901,6 +904,9 @@ dom_lookup_thread(void *priv)
 			AZ(pthread_cond_broadcast(&dom->resolve));
 			dom->status = DYNAMIC_ST_ACTIVE;
 		}
+
+		DBG(NULL, dom, "wait until deadline=%f expires=%f",
+		    dom->deadline - update, dom->expires - update);
 
 		/* Check status again after the blocking call */
 		if (dom->status <= DYNAMIC_ST_ACTIVE) {
