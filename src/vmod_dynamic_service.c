@@ -419,7 +419,7 @@ service_target(struct service_prio *prio, const struct srv_info *i)
 	return (target);
 }
 
-static void
+static vtim_dur
 service_update(struct dynamic_service *srv, const struct res_cb *res,
     void **res_privp, vtim_real now)
 {
@@ -454,7 +454,7 @@ service_update(struct dynamic_service *srv, const struct res_cb *res,
 	AN(prios);
 	VTAILQ_INIT(&prios->head);
 	while ((info = res->srv_result(ibuf, res_priv, &state)) != NULL) {
-		DBG(ctx, srv, "DNS SRV %s:%d priority %d weight %d ttl %d",
+		DBG(ctx, srv, "DNS SRV %s:%d priority %d weight %d ttl %f",
 		    info->target, info->port, info->priority,
 		    info->weight, info->ttl);
 
@@ -479,7 +479,7 @@ service_update(struct dynamic_service *srv, const struct res_cb *res,
 			info->target = NULL;
 		}
 
-		if (info->ttl != 0 && (isnan(ttl) || info->ttl < ttl))
+		if (info->ttl != 0 && ! isnan(info->ttl) && (isnan(ttl) || info->ttl < ttl))
 			ttl = info->ttl;
 
 		DBG(ctx, srv, "target %s:%d priority %d weight %d ttl %f",
@@ -513,9 +513,7 @@ service_update(struct dynamic_service *srv, const struct res_cb *res,
 	} else {
 		assert(srv->obj->ttl_from == dns);
 	}
-	srv->deadline = now + ttl;
-
-	DBG(ctx, srv, "deadline %f ttl %f", srv->deadline, ttl);
+	return (ttl);
 }
 
 static void
@@ -581,14 +579,11 @@ service_lookup_thread(void *priv)
 		    results - lookup);
 
 		if (ret == 0) {
-			service_update(srv, res, &res_priv, results);
+			vtim_dur ttl = service_update(srv, res, &res_priv, results);
 			update = VTIM_real();
 			service_timestamp(srv, "Update", update,
 			    update - lookup, update - results);
-			// minimum update delay for lockless safety
-			update += 0.01;
-			if (srv->deadline < update)
-				srv->deadline = update;
+			srv->deadline = update + ttl;
 		} else {
 			LOG(ctx, SLT_Error, srv, "%s %d (%s)",
 			    res->name, ret, res->strerror(ret));

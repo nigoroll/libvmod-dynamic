@@ -218,6 +218,7 @@ getdns_result(struct res_info *info, void *priv, void **answerp)
 	int ret = -1;
 	struct sockaddr_in sa4;
 	struct sockaddr_in6 sa6;
+	uint32_t ttl = 0;
 
 	AN(info);
 	AN(priv);
@@ -258,7 +259,8 @@ getdns_result(struct res_info *info, void *priv, void **answerp)
 
 	AN(rr);
 	AN(addr);
-	(void) getdns_dict_get_int(rr, "/ttl", &info->ttl);
+	if (getdns_dict_get_int(rr, "/ttl", &ttl) == GETDNS_RETURN_GOOD)
+		info->ttl = ttl + 0.1;
 
 	/* why dont the getdns folks provide with an interface to
 	 * return a sockaddr ?
@@ -348,7 +350,7 @@ getdns_srv_result(struct srv_info *info, void *priv, void **answerp)
 	struct dyn_getdns_common_state *state;
 	getdns_dict *rr;
 	getdns_bindata *target;
-	uint32_t rrtype;
+	uint32_t rrtype, ttl = 0;
 	getdns_return_t ret;
 
 	AN(info);
@@ -398,7 +400,8 @@ getdns_srv_result(struct srv_info *info, void *priv, void **answerp)
 		    &info->priority);
 		(void) getdns_dict_get_int(rr, "/rdata/weight",
 		    &info->weight);
-		(void) getdns_dict_get_int(rr, "/ttl", &info->ttl);
+		if (getdns_dict_get_int(rr, "/ttl", &ttl) == GETDNS_RETURN_GOOD)
+			info->ttl = ttl + 0.1;
 
 		return (info);
 	}
